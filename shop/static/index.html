@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Магазин</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fb;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+
+        .nav {
+            margin-bottom: 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            padding: 10px 22px;
+            border: none;
+            background: #e2e8f0;
+            color: #1e293b;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav button:hover {
+            background: #cbd5e1;
+        }
+
+        .nav button.active {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .page {
+            display: none;
+            animation: fade 0.2s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* магазин + корзина */
+        .products-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .product {
+            background: white;
+            padding: 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.1s, box-shadow 0.2s;
+            border: 1px solid #eef2f6;
+        }
+
+        .product:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .product h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #0f172a;
+        }
+
+        .product .cat {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+            background: #f1f5f9;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+
+        .product .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin: 10px 0 6px 0;
+        }
+
+        .product .stock {
+            font-size: 12px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 4px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .product button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: #10b981;
+            color: white;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .product button:hover {
+            background: #059669;
+        }
+
+        .product button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            color: #475569;
+        }
+
+        /* Корзина */
+        .cart {
+            background: white;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid #eef2f6;
+        }
+
+        .cart h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cart-item-info {
+            flex: 2;
+            min-width: 120px;
+        }
+
+        .cart-item-info .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-info .price-detail {
+            font-size: 12px;
+            color: #5b6e8c;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            padding: 6px 10px;
+            border-radius: 48px;
+        }
+
+        .cart-item-controls button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            cursor: pointer;
+            border-radius: 40px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.1s;
+            color: #1e293b;
+        }
+
+        .cart-item-controls button:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .cart-item-controls input {
+            width: 70px;
+            text-align: center;
+            padding: 8px 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 28px;
+            font-weight: 500;
+            font-size: 14px;
+            background: white;
+        }
+
+        .cart-item-controls input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-align: right;
+            color: #0f172a;
+        }
+
+        .buy-btn {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 48px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+
+        /* чеки и отчет */
+        .receipt,
+        .report-box {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 12px;
+        }
+
+        .receipt-items {
+            margin: 12px 0;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+        }
+
+        .receipt-total {
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 12px;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .report-box input,
+        .report-box button {
+            padding: 10px 18px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .report-box button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 760px) {
+            .products-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🛒 Магазин</h1>
+
+        <div class="nav">
+            <button class="active" onclick="showPage('shop', this)">Магазин</button>
+            <button onclick="showPage('receipts', this)">Чеки</button>
+            <button onclick="showPage('report', this)">Отчет за дату</button>
+        </div>
+
+        <!-- Магазин -->
+        <div id="shop" class="page active">
+            <div id="error-msg"></div>
+            <div class="products-layout">
+                <div>
+                    <div class="grid" id="product-list">
+                        <div class="empty">Загрузка товаров...</div>
+                    </div>
+                </div>
+                <div class="cart">
+                    <h2>🛍️ Корзина</h2>
+                    <div id="cart-items">
+                        <div class="empty">Корзина пуста</div>
+                    </div>
+                    <div class="cart-total" id="cart-total">0 ₽</div>
+                    <button class="buy-btn" onclick="buy()">💳 Купить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЧЕКИ -->
+        <div id="receipts" class="page">
+            <div id="receipt-list"></div>
+        </div>
+
+        <!-- ОТЧЕТ -->
+        <div id="report" class="page">
+            <div class="report-box">
+                <h2 style="margin-bottom: 15px;">📊 Отчет за день</h2>
+                <input type="date" id="report-date">
+                <button onclick="loadReport()">Показать</button>
+                <div id="report-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        let cart = {};          // { product_id: quantity }
+        let products = [];      // массив товаров с сервера
+
+        // ----------  HTTP  ----------
+        async function get(url) {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error(`Ошибка сети: ${r.status}`);
+            return r.json();
+        }
+
+        async function post(url, data) {
+            const r = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const json = await r.json();
+            if (!r.ok) throw new Error(json.error || 'Ошибка сервера');
+            return json;
+        }
+
+        // ----------  навигация  ----------
+        function showPage(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (id === 'shop') {
+                loadProducts();     // обновляем остатки при переходе
+                renderCart();
+            }
+            if (id === 'receipts') loadReceipts();
+        }
+
+        // ---------- загрузка товаров из БД ----------
+        async function loadProducts() {
+            const list = document.getElementById('product-list');
+            const errBox = document.getElementById('error-msg');
+            errBox.innerHTML = '';
+
+            try {
+                products = await get(`${API}/products`);
+                if (!products || products.length === 0) {
+                    list.innerHTML = '<div class="empty">Нет товаров в базе</div>';
+                    return;
+                }
+
+                // отображаем товары с учетом уже добавленных в корзину (резервируем)
+                list.innerHTML = products.map(p => {
+                    const inCart = cart[p.id] || 0;
+                    const available = Math.max(0, p.stock - inCart);
+                    return `
+                    <div class="product">
+                        <h3>${escapeHtml(p.name)}</h3>
+                        <div class="cat">${escapeHtml(p.category_name)}</div>
+                        <div class="price">${p.price.toFixed(2)} ₽</div>
+                        <div class="stock">📦 В наличии: ${p.stock} шт.</div>
+                        <button onclick="addToCart(${p.id})" ${available <= 0 ? 'disabled' : ''}>
+                            ${inCart > 0 ? `➕ В корзине: ${inCart}` : '🛒 В корзину'}
+                        </button>
+                    </div>
+                `;
+                }).join('');
+            } catch (e) {
+                console.error(e);
+                errBox.innerHTML = `
+                <div class="error-box">
+                    <strong>⚠️ Сервер недоступен.</strong><br>
+                    Запустите backend: <code>python app.py</code><br>
+                    Затем обновите страницу.
+                </div>
+            `;
+                list.innerHTML = '';
+            }
+        }
+
+        // вспомогательная защита от XSS
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function (m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // ----- РУЧНОЕ ОБНОВЛЕНИЕ КОЛИЧЕСТВА (ядро) -----
+        // обновить количество товара в корзине, с проверкой лимита stock
+        function updateCartItemQuantity(productId, newQuantity) {
+            // валидация числа
+            let qty = parseInt(newQuantity);
+            if (isNaN(qty)) qty = 0;
+            // неотрицательное
+            qty = Math.max(0, qty);
+
+            // находим товар
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // максимально доступное количество = stock (ограничение склада)
+            // нельзя превысить физический остаток на складе
+            const maxAllowed = product.stock;
+            let finalQty = qty;
+            if (finalQty > maxAllowed) {
+                finalQty = maxAllowed;
+                // оповещаем, но не агрессивно – просто подрезаем
+                if (qty > maxAllowed) {
+                    // можно показать ненавязчиво
+                    setTimeout(() => {
+                        const msgDiv = document.getElementById('error-msg');
+                        if (msgDiv) {
+                            msgDiv.innerHTML = `<div class="error-box" style="background:#fffbeb; color:#b45309;">⚠️ Доступно только ${maxAllowed} шт. товара "${product.name}"</div>`;
+                            setTimeout(() => { if (msgDiv.innerHTML.includes("Доступно только")) msgDiv.innerHTML = ''; }, 2000);
+                        }
+                    }, 10);
+                }
+            }
+
+            if (finalQty <= 0) {
+                // удаляем из корзины
+                delete cart[productId];
+            } else {
+                cart[productId] = finalQty;
+            }
+
+            // перерисовываем корзину и обновляем доступность кнопок в списке товаров
+            renderCart();
+            loadProducts();   // обновляем кнопки "В корзину" и доступные остатки
+        }
+
+        // корректировка на delta (+1 / -1)
+        function adjustCartItemQuantity(productId, delta) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const current = cart[productId] || 0;
+            let newVal = current + delta;
+            // ограничим сверху запасом на складе
+            if (newVal > product.stock) newVal = product.stock;
+            if (newVal < 0) newVal = 0;
+            updateCartItemQuantity(productId, newVal);
+        }
+
+        // добавить в корзину (со стандартным +1)
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            const current = cart[id] || 0;
+            if (current >= product.stock) {
+                alert(`Недостаточно на складе! Доступно: ${product.stock} шт.`);
+                return;
+            }
+            const newQty = current + 1;
+            updateCartItemQuantity(id, newQty);
+        }
+
+        // отрисовка корзины с полем ручного ввода
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const totalSpan = document.getElementById('cart-total');
+            const keys = Object.keys(cart).filter(k => cart[k] > 0);
+
+            if (keys.length === 0) {
+                container.innerHTML = '<div class="empty">🛒 Корзина пуста · добавьте товары</div>';
+                totalSpan.textContent = '0 ₽';
+                return;
+            }
+
+            let totalSum = 0;
+            const itemsHtml = [];
+
+            for (let idStr of keys) {
+                const id = parseInt(idStr);
+                const product = products.find(p => p.id === id);
+                if (!product) continue; // на всякий случай, если товар удален из БД
+
+                const quantity = cart[id];
+                if (!quantity || quantity <= 0) continue;
+                const itemTotal = quantity * product.price;
+                totalSum += itemTotal;
+
+                // максимальное значение для инпута = остаток на складе товара (нельзя больше, чем есть физически)
+                const maxStock = product.stock;
+
+                itemsHtml.push(`
+                <div class="cart-item" data-id="${id}">
+                    <div class="cart-item-info">
+                        <div class="name">${escapeHtml(product.name)}</div>
+                        <div class="price-detail">${product.price.toFixed(2)} ₽ × шт.</div>
+                        <div style="font-size: 11px; color: #4b5563;">макс. ${maxStock} шт.</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button onclick="adjustCartItemQuantity(${id}, -1)">−</button>
+                        <input type="number" 
+                               id="qty-input-${id}"
+                               value="${quantity}" 
+                               min="0" 
+                               max="${maxStock}" 
+                               step="1"
+                               onchange="updateFromInput(${id}, this.value)"
+                               oninput="validateInputManual(${id}, this.value, this)"
+                               style="width: 70px;">
+                        <button onclick="adjustCartItemQuantity(${id}, 1)">+</button>
+                    </div>
+                </div>
+            `);
+            }
+
+            container.innerHTML = itemsHtml.join('');
+            totalSpan.textContent = totalSum.toFixed(2) + ' ₽';
+
+            // дополнительно: для всех инпутов уже есть onchange, но добавим fallback на случай потери фокуса
+        }
+
+        // обработчик для ручного ввода через onchange
+        function updateFromInput(productId, rawValue) {
+            let val = parseInt(rawValue);
+            if (isNaN(val)) val = 0;
+            const product = products.find(p => p.id === productId);
+            if (product && val > product.stock) val = product.stock;
+            if (val < 0) val = 0;
+            updateCartItemQuantity(productId, val);
+        }
+
+        // дополнительная валидация прямо во время ввода (опционально, чтобы не выходить за max)
+        function validateInputManual(productId, currentVal, inputElement) {
+            let num = parseInt(currentVal);
+            if (isNaN(num)) return;
+            const product = products.find(p => p.id === productId);
+            if (product && num > product.stock) {
+                if (inputElement) inputElement.value = product.stock;
+            }
+            if (num < 0 && inputElement) inputElement.value = 0;
+        }
+
+        // ---------- Покупка (оформление чека) ----------
+        async function buy() {
+            const items = Object.entries(cart)
+                .filter(([_, qty]) => qty > 0)
+                .map(([id, qty]) => ({ product_id: parseInt(id), quantity: qty }));
+
+            if (items.length === 0) {
+                alert('Корзина пуста, нечего покупать');
+                return;
+            }
+
+            try {
+                const result = await post(`${API}/buy`, { items });
+                alert(`✅ Чек #${result.receipt_id} оформлен! Сумма: ${result.total.toFixed(2)} ₽`);
+                // очищаем корзину после успешной покупки
+                cart = {};
+                renderCart();
+                await loadProducts();   // обновляем остатки на складе
+            } catch (err) {
+                alert('❌ Ошибка при покупке: ' + err.message);
+            }
+        }
+
+        // ---------- Чеки ----------
+        async function loadReceipts() {
+            const box = document.getElementById('receipt-list');
+            try {
+                const receipts = await get(`${API}/receipts`);
+                if (receipts.length === 0) {
+                    box.innerHTML = '<div class="empty">🧾 Пока нет чеков</div>';
+                    return;
+                }
+                box.innerHTML = '';
+                for (const r of receipts) {
+                    const detail = await get(`${API}/receipts/${r.id}`);
+                    let itemsHtml = detail.items.map(i => `
+                    <div class="receipt-item">
+                        <span>${escapeHtml(i.product_name)} × ${i.quantity}</span>
+                        <span>${(i.quantity * i.price_at_moment).toFixed(2)} ₽</span>
+                    </div>
+                `).join('');
+
+                    box.innerHTML += `
+                    <div class="receipt">
+                        <div class="receipt-header">
+                            <div>
+                                <div style="font-size: 18px; font-weight: bold;">Чек #${r.id}</div>
+                                <div style="font-size: 12px; color: #475569;">${new Date(r.created_at).toLocaleString('ru-RU')}</div>
+                            </div>
+                        </div>
+                        <div class="receipt-items">${itemsHtml}</div>
+                        <div class="receipt-total">💰 ИТОГО: ${r.total.toFixed(2)} ₽</div>
+                    </div>
+                `;
+                }
+            } catch (e) {
+                console.error(e);
+                box.innerHTML = '<div class="error-box">❌ Не удалось загрузить чеки. Запущен ли сервер?</div>';
+            }
+        }
+
+        // ---------- Отчет за дату ----------
+        async function loadReport() {
+            const date = document.getElementById('report-date').value;
+            if (!date) {
+                alert('Выберите дату для отчета');
+                return;
+            }
+            try {
+                const data = await get(`${API}/report/${date}`);
+                const box = document.getElementById('report-result');
+                if (!data.products || data.products.length === 0) {
+                    box.innerHTML = '<div class="empty" style="margin-top: 20px;">📭 Нет продаж за эту дату</div>';
+                    return;
+                }
+                box.innerHTML = `
+                <h3 style="margin: 20px 0 10px 0;">💸 Общая выручка: ${data.total_revenue.toFixed(2)} ₽</h3>
+                <table>
+                    <thead>
+                        <tr><th>Товар</th><th>Продано, шт</th><th>Выручка</th></tr>
+                    </thead>
+                    <tbody>
+                        ${data.products.map(p => `
+                            <tr>
+                                <td>${escapeHtml(p.name)}</td>
+                                <td><strong>${p.sold}</strong></td>
+                                <td>${p.revenue.toFixed(2)} ₽</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            } catch (err) {
+                alert('Ошибка получения отчета: ' + err.message);
+            }
+        }
+
+        // инициализация: загружаем товары и корзину (пустую)
+        window.addEventListener('DOMContentLoaded', () => {
+            // восстанавливать корзину из localStorage не требуется по ТЗ, но можно оставить чистую
+            cart = {};
+            loadProducts();
+            renderCart();
+        });
+
+        // экспорт глобальных функций для onclick
+        window.showPage = showPage;
+        window.addToCart = addToCart;
+        window.adjustCartItemQuantity = adjustCartItemQuantity;
+        window.updateCartItemQuantity = updateCartItemQuantity;
+        window.updateFromInput = updateFromInput;
+        window.validateInputManual = validateInputManual;
+        window.buy = buy;
+        window.loadReceipts = loadReceipts;
+        window.loadReport = loadReport;
+    </script>
+</body>
+
+</html>
