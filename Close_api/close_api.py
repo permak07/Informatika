@@ -18,7 +18,7 @@ if resp.status_code == 200:
     print(f"  Подозрительных: {stats.get('suspicious', 0)}")
     print(f"  Не обнаружено: {stats.get('undetected', 0)}")
     print(f"  Безопасных: {stats.get('harmless', 0)}\n")
-    print("Вредоносный!" if malicious > 0 else "✅ Чистый")
+    print("Вредоносный!" if malicious > 0 else " Чистый")
 else:
     print("Отчёта нет. Запускаем сканирование...")
     scan_resp = requests.post("https://www.virustotal.com/api/v3/urls",
